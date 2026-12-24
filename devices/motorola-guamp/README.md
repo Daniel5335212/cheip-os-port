@@ -1,6 +1,6 @@
 # Motorola Moto G9 Play (guamp), SM6115
 
-**Estado: não testado em hardware.** O que foi conferido: os dois device
+**Estado: experimental, ainda não inicia o Linux no aparelho.** O que foi conferido: os dois device
 trees compilam e o U-Boot de teste compila. Kernel e sistema ainda não foram
 construídos.
 
@@ -15,12 +15,16 @@ construídos.
 - Fazer backup e baixar o firmware original do seu modelo, para poder voltar.
 
 ## Etapa 1: testar o U-Boot sem gravar nada
+    sh build-uboot.sh uboot-guamp-teste.img boot.img   # boot.img do LineageOS
     fastboot boot uboot-guamp-teste.img
 
-O bootloader da Motorola junta os overlays da partição `dtbo` ao nosso device
-tree e volta pro fastboot se não conseguir. `*-abl-stubs.dtsi` existe pra essa
-junção dar certo sem apagar o `dtbo` (conferido com `fdtoverlay` contra o dtbo
-de um LineageOS; no aparelho ainda não). Esperado: menu do U-Boot na tela.
+Testado num XT2083-1 com LineageOS:
+- o bootloader aceita o empacotamento com o device tree do LineageOS;
+- com o nosso device tree no lugar, ele volta pro fastboot.
+
+Por isso a imagem leva o do LineageOS pro bootloader e o nosso dentro do
+U-Boot. **Se o U-Boot chega ao menu ainda não foi confirmado.** Essa imagem
+não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
 
 ## Etapa 2: construir o sistema
 1. Faça um fork do cheip-os, adicione esta pasta e, em Actions, rode
