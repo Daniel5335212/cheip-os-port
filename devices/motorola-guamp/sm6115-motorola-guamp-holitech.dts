@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR BSD-3-Clause)
+/*
+ * Second stage: the real display driver, Holitech HTF065H045 (HX83102) only.
+ * Other guamp units have other panels: check yours first (README).
+ * NOT YET TESTED ON HARDWARE.
+ */
+
+#include "sm6115-motorola-guamp.dts"
+
+&mdss {
+	status = "okay";
+};
+
+&mdss_dsi0 {
+	vdda-supply = <&pm6125_l18>;
+	status = "okay";
+
+	panel@0 {
+		compatible = "holitech,htf065h045", "himax,hx83102";
+		reg = <0>;
+		enable-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
+		pp1800-supply = <&pm6125_l9>;
+		/* avdd/avee: LCD bias left on by the bootloader */
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mdss_dsi0_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	data-lanes = <0 1 2 3>;
+	remote-endpoint = <&panel_in>;
+};
+
+&mdss_dsi0_phy {
+	status = "okay";
+};

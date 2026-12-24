@@ -1,0 +1,14 @@
+{
+  "name": "Motorola Moto G9 Play",
+  "codename": "motorola-guamp",
+  "arch": "aarch64",
+  "chip": "Snapdragon 662 (SM6115)",
+  "ram": "4 GB",
+  "pmos_device": "motorola-guamp",
+  "status": "port",
+  "maintainer": "SEU-USUARIO-GITHUB",
+  "works": [],
+  "missing": ["display", "touch", "usb", "charging", "battery", "wifi", "bluetooth", "gpu", "audio", "modem", "camera", "sensors", "suspend"],
+  "install": "uboot",
+  "notes": "Untested first stage. U-Boot chainloaded from the Motorola bootloader, mainline-based kernel from the SM6115 (gta4l) tree."
+}
