@@ -23,7 +23,8 @@ Testado num XT2083-1 com LineageOS:
 - com o nosso device tree no lugar, ele volta pro fastboot.
 
 Por isso a imagem leva o do LineageOS pro bootloader e o nosso dentro do
-U-Boot. **Se o U-Boot chega ao menu ainda não foi confirmado.** Essa imagem
+U-Boot. Confirmado no aparelho: o U-Boot inicia, mostra o menu na tela e os botões
+funcionam. **O Linux ainda não foi testado.** Essa imagem
 não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
 
 ## Etapa 2: construir o sistema
