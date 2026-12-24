@@ -45,5 +45,11 @@ os.rename(cfg, os.path.join(k, "config-motorola-guamp.aarch64"))
 PY
 rm -rf "$T"
 pmbootstrap config device motorola-guamp
-pmbootstrap checksum linux-motorola-guamp device-motorola-guamp
+# GitHub sometimes answers "429 Too Many Requests" to the kernel download
+for wait in 60 180 420 0; do
+	pmbootstrap checksum linux-motorola-guamp && break
+	[ "$wait" != 0 ] || exit 1
+	sleep "$wait"
+done
+pmbootstrap checksum device-motorola-guamp
 pmbootstrap -y build --arch aarch64 linux-motorola-guamp device-motorola-guamp
