@@ -6,7 +6,7 @@
   "ram": "4 GB",
   "pmos_device": "motorola-guamp",
   "status": "port",
-  "maintainer": "SEU-USUARIO-GITHUB",
+  "maintainer": "Daniel5335212",
   "works": [],
   "missing": ["display", "touch", "usb", "charging", "battery", "wifi", "bluetooth", "gpu", "audio", "modem", "camera", "sensors", "suspend"],
   "install": "uboot",
