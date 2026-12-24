@@ -20,10 +20,13 @@
 	compatible = "motorola,guamp", "qcom,sm6115";
 	chassis-type = "handset";
 
-	/* the Motorola bootloader picks the DTB by these */
-	qcom,msm-id = <444 0x10000>;
-	qcom,board-id = <0 0xa000>, <0 0xb000>, <0 0xc000>,
-			<0x300 0xb200>, <0x400 0xb200>;
+	/*
+	 * The Motorola bootloader picks the DTB by these: same values as the
+	 * LineageOS base DTB (417 = SM6115, 444 = SM4250). The board revision
+	 * is matched by the dtbo overlays.
+	 */
+	qcom,msm-id = <417 0x10000>, <444 0x10000>;
+	qcom,board-id = <0 0>;
 
 	aliases {
 		mmc0 = &sdhc_1;
