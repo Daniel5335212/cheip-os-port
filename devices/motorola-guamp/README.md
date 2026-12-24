@@ -14,23 +14,13 @@ construídos.
 - Desbloquear o bootloader (código oficial da Motorola). **Isso apaga o telefone.**
 - Fazer backup e baixar o firmware original do seu modelo, para poder voltar.
 
-## Etapa 1: testar o U-Boot
-O bootloader da Motorola junta os overlays da partição `dtbo` (do Android) ao
-nosso device tree. A documentação do U-Boot para Qualcomm manda apagar essa
-partição. Sem isso, num teste real o telefone voltou para o fastboot.
-
-**Antes, tenha o `dtbo.img` do firmware original do seu modelo.** Com o dtbo
-apagado, o Android pode não iniciar até você restaurar.
-
-    fastboot erase dtbo
+## Etapa 1: testar o U-Boot sem gravar nada
     fastboot boot uboot-guamp-teste.img
 
-Para restaurar:
-
-    fastboot flash dtbo dtbo.img
-
-Esperado: menu do U-Boot na tela (botões de volume navegam). Se voltar pro
-Android ou travar, segure o Power até reiniciar. Anote o que apareceu.
+O bootloader da Motorola junta os overlays da partição `dtbo` ao nosso device
+tree e volta pro fastboot se não conseguir. `*-abl-stubs.dtsi` existe pra essa
+junção dar certo sem apagar o `dtbo` (conferido com `fdtoverlay` contra o dtbo
+de um LineageOS; no aparelho ainda não). Esperado: menu do U-Boot na tela.
 
 ## Etapa 2: construir o sistema
 1. Faça um fork do cheip-os, adicione esta pasta e, em Actions, rode

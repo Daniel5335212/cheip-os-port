@@ -11,7 +11,8 @@ W=$(mktemp -d)
 git clone -q https://github.com/u-boot/u-boot "$W/u-boot"
 cd "$W/u-boot"
 git checkout -q "${UBOOT_REF:-904d52b8cc8ae5e7983fc2a328a1fde200702c93}"
-cp "$D/sm6115-motorola-guamp.dts" dts/upstream/src/arm64/qcom/
+cp "$D/sm6115-motorola-guamp.dts" "$D/sm6115-motorola-guamp-abl-stubs.dtsi" \
+	dts/upstream/src/arm64/qcom/
 make O=out CROSS_COMPILE=aarch64-linux-gnu- qcom_defconfig qcom-phone.config >/dev/null
 make O=out CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" \
 	DEVICE_TREE=qcom/sm6115-motorola-guamp >build.log 2>&1 || { tail -40 build.log; exit 1; }

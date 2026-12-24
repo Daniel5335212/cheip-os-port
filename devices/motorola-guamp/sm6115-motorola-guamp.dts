@@ -13,6 +13,7 @@
 
 #include "sm6115.dtsi"
 #include "pm6125.dtsi"
+#include "sm6115-motorola-guamp-abl-stubs.dtsi"
 
 / {
 	model = "Motorola Moto G9 Play";
