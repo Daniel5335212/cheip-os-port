@@ -37,6 +37,11 @@ não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
    XT2083-1: chega ao shell de depuração do postmarketOS, com a tela ligada.
    Gravar `motorola-guamp.img` no userdata **apaga o Android**.
 
+O bootloader da Motorola recusa o `flash userdata` (`flash permission denied`).
+Grave pelo U-Boot, o que funciona num XT2083-1:
+`sh build-uboot.sh uboot-gravar.img boot.img`, `fastboot boot uboot-gravar.img`,
+menu `Enable fastboot mode`, `fastboot flash userdata motorola-guamp.img`.
+
 Acesso: USB (rede/SSH). Senha inicial das imagens de teste: 147147.
 
 ## Touch
