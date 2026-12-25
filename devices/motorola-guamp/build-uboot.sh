@@ -36,6 +36,11 @@ open(sys.argv[2], "a").write(
     "pmosargs=setenv bootargs '%s PMOS_NO_OUTPUT_REDIRECT'\n" % cmdline.strip())
 PY
 fi
+# menu entry to check that U-Boot sees the eMMC before flashing with it
+sed -i 's/^bootmenu_7=.*/bootmenu_7=Show eMMC partitions=mmc list; part list mmc 0; pause/' \
+	board/qualcomm/qcom-phone.env
+# without a Linux to start, wait in the menu (USB fastboot, partitions)
+[ -n "$PMOS" ] || sed -i 's/^bootcmd=.*/bootcmd=run menucmd/' board/qualcomm/qcom-phone.env
 # google-pixel.config: text offset 0x80000, which newer Android bootloaders ask for
 make O=out CROSS_COMPILE=aarch64-linux-gnu- qcom_defconfig qcom-phone.config google-pixel.config >/dev/null
 make O=out CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" \
