@@ -33,8 +33,9 @@ não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
 2. Junte o `boot.img` gerado com o U-Boot (o LineageOS vem em segundo):
    `sh build-uboot.sh linux-guamp.img boot.img motorola-guamp-boot.img`
 3. Teste com `fastboot boot linux-guamp.img`: nada é gravado, e sem o sistema
-   no userdata o Linux deve parar antes de abrir o Cheip OS. **Ainda não
-   testado.** Gravar `motorola-guamp.img` no userdata **apaga o Android**.
+   no userdata o Linux deve parar antes de abrir o Cheip OS. Testado num
+   XT2083-1: chega ao shell de depuração do postmarketOS, com a tela ligada.
+   Gravar `motorola-guamp.img` no userdata **apaga o Android**.
 
 Acesso: USB (rede/SSH). Senha inicial das imagens de teste: 147147.
 
