@@ -46,7 +46,10 @@ shell de depuração com o driver `himax-hx83102e-spi` carregado com
 github.com/TheMuppets/proprietary_vendor_motorola_guamp
 (`proprietary/vendor/firmware/hlt_Himax_firmware.bin`), passado por
 `himax-firmware.py`, e vai como `/lib/firmware/Himax_firmware.bin`.
-**Ainda falta** incluir o firmware e essa opção no sistema instalado.
+Para o sistema
+instalado, por enquanto, um hook no initramfs da imagem de boot carrega o
+driver (ele continua carregado depois). **Ainda falta** pôr isso no pacote do
+aparelho.
 
 ## Falta
 Wi-Fi/Bluetooth, bateria e carregamento, GPU, áudio, modem, câmeras, sensores.
