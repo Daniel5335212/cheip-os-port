@@ -43,6 +43,10 @@ sed -i 's/^bootmenu_7=.*/bootmenu_7=Show eMMC partitions=mmc list; part list mmc
 [ -n "$PMOS" ] || sed -i 's/^bootcmd=.*/bootcmd=run menucmd/' board/qualcomm/qcom-phone.env
 # google-pixel.config: text offset 0x80000, which newer Android bootloaders ask for
 make O=out CROSS_COMPILE=aarch64-linux-gnu- qcom_defconfig qcom-phone.config google-pixel.config >/dev/null
+# fastboot flashing of sparse images takes an 8 MiB buffer from the heap,
+# which is 8 MiB in all by default
+echo CONFIG_SYS_MALLOC_LEN=0x2000000 >>out/.config
+make O=out CROSS_COMPILE=aarch64-linux-gnu- olddefconfig >/dev/null
 make O=out CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" \
 	DEVICE_TREE=qcom/sm6115-motorola-guamp >build.log 2>&1 || { tail -40 build.log; exit 1; }
 # Android boot image, header v2, laid out like the LineageOS one the
