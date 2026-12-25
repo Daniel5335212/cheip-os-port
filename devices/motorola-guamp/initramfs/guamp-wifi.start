@@ -1,0 +1,29 @@
+#!/bin/sh
+# guamp: start the modem DSP (for Wi-Fi) and report in the Logs app
+LOG=/var/log/cheip-firmware.txt
+RUN=/var/log/guamp-wifi-services.txt
+[ -d /dev/guamp-fw ] || exit 0
+# A/B phone: rmtfs looks for "fsg" without the slot
+[ -e /dev/disk/by-partlabel/fsg ] || ln -s "$(readlink -f /dev/disk/by-partlabel/fsg_b)" /dev/disk/by-partlabel/fsg
+(
+	/usr/local/bin/tqftpserv &
+	# -r: never write to the modem partitions (they hold the IMEI)
+	/usr/bin/rmtfs -r -P -v &
+	sleep 2
+	for r in /sys/class/remoteproc/remoteproc*; do
+		grep -q modem "$r/firmware" && echo start > "$r/state"
+	done
+	wait
+) > "$RUN" 2>&1 &
+(
+	sleep 25
+	{
+		cat /dev/guamp-wifi-fw.log
+		for r in /sys/class/remoteproc/remoteproc*; do
+			echo "$(cat "$r/firmware"): $(cat "$r/state")"
+		done
+		echo "interfaces: $(ls /sys/class/net | tr '\n' ' ')"
+		echo "bt files: $(ls /dev/guamp-fw/qca 2>/dev/null | wc -l)"
+		dmesg | grep -iE 'ath10k|remoteproc|Bluetooth: hci0' | tail -n 8 | cut -c 16-110
+	} > "$LOG"
+) &
