@@ -80,6 +80,31 @@
 	status = "disabled";
 };
 
+/* touch: Himax HX83102D TDDI on SPI, firmware loaded by the driver */
+&gpi_dma0 {
+	status = "okay";
+};
+
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&spi2 {
+	status = "okay";
+
+	touchscreen@0 {
+		compatible = "himax,hx83102e-spi";
+		reg = <0>;
+		spi-max-frequency = <9600000>;
+		interrupts-extended = <&tlmm 67 IRQ_TYPE_EDGE_FALLING>;
+		pinctrl-0 = <&ts_default>;
+		pinctrl-names = "default";
+		reset-gpios = <&tlmm 66 GPIO_ACTIVE_LOW>;
+		touchscreen-size-x = <720>;
+		touchscreen-size-y = <1600>;
+	};
+};
+
 &pm6125_gpios {
 	vol_up_n: vol-up-n-state {
 		pins = "gpio5";
@@ -100,12 +125,20 @@
 };
 
 &tlmm {
+
 	gpio-reserved-ranges = <14 4>;
 
 	assist_n: assist-n-state {
 		pins = "gpio33";
 		function = "gpio";
 		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	ts_default: ts-default-state {
+		pins = "gpio67";
+		function = "gpio";
+		drive-strength = <8>;
 		bias-pull-up;
 	};
 };
