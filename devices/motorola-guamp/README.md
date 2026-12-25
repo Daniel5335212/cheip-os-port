@@ -30,11 +30,11 @@ não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
 ## Etapa 2: construir o sistema
 1. Faça um fork do cheip-os, adicione esta pasta e, em Actions, rode
    "Port images" com `motorola-guamp`.
-2. Embrulhe o `boot.img` gerado com o U-Boot, usando
-   `u-boot-gta4l/UBOOT-BOOTIMG.py` de github.com/limonabisi/pmaports-gta4l
-   (precisa de `u-boot-nodtb.bin.gz` e do DTB do U-Boot, gerados pelo build-uboot.sh).
-3. Teste com `fastboot boot`. Só depois grave (`fastboot flash boot`,
-   `fastboot flash userdata motorola-guamp.img`). **userdata apaga o Android.**
+2. Junte o `boot.img` gerado com o U-Boot (o LineageOS vem em segundo):
+   `sh build-uboot.sh linux-guamp.img boot.img motorola-guamp-boot.img`
+3. Teste com `fastboot boot linux-guamp.img`: nada é gravado, e sem o sistema
+   no userdata o Linux deve parar antes de abrir o Cheip OS. **Ainda não
+   testado.** Gravar `motorola-guamp.img` no userdata **apaga o Android**.
 
 Acesso: USB (rede/SSH). Senha inicial das imagens de teste: 147147.
 

@@ -1,7 +1,9 @@
 #!/bin/sh
 # U-Boot for guamp, as a boot image to try with `fastboot boot` (RAM only,
 # nothing is written to the phone).
-#   sh build-uboot.sh <output.img> <LineageOS boot.img>
+#   sh build-uboot.sh <output.img> <LineageOS boot.img> [postmarketOS boot.img]
+# With the third argument U-Boot also starts that Linux: kernel, initramfs and
+# device tree go, as a FIT, in the ramdisk slot of the image.
 # The Motorola bootloader rejects our device tree, so it is given the one from
 # the LineageOS boot.img, and U-Boot uses ours, appended to its binary.
 # Needs git, aarch64-linux-gnu-gcc, bison, flex, xxd, python3, libssl-dev,
@@ -10,20 +12,38 @@ set -eu
 D=$(cd "$(dirname "$0")" && pwd)
 OUT=$(realpath -m "${1:-uboot-guamp.img}")
 STOCK=$(realpath "${2:?give the LineageOS boot.img as second argument}")
+PMOS=${3:+$(realpath "$3")}
 W=$(mktemp -d)
 git clone -q https://github.com/u-boot/u-boot "$W/u-boot"
 cd "$W/u-boot"
 git checkout -q "${UBOOT_REF:-904d52b8cc8ae5e7983fc2a328a1fde200702c93}"
 cp "$D/sm6115-motorola-guamp.dts" "$D/sm6115-motorola-guamp-abl-stubs.dtsi" \
 	dts/upstream/src/arm64/qcom/
+if [ -n "$PMOS" ]; then
+	sed -i \
+		-e 's/^bootcmd=.*/bootcmd=run linuxboot; pause; run menucmd/' \
+		-e 's/^bootmenu_0=.*/bootmenu_0=Boot Linux=run linuxboot; pause/' \
+		board/qualcomm/qcom-phone.env
+	# the bootloader leaves the ramdisk (our FIT) at prevbl_initrd_start_addr
+	printf 'linuxboot=run pmosargs; bootm $prevbl_initrd_start_addr\n' \
+		>>board/qualcomm/qcom-phone.env
+	python3 -I - "$PMOS" board/qualcomm/qcom-phone.env <<'PY'
+import struct, sys
+boot = open(sys.argv[1], "rb").read()
+cmdline = (boot[64:576].split(b"\0")[0] + boot[608:1632].split(b"\0")[0]).decode()
+assert "'" not in cmdline
+open(sys.argv[2], "a").write(
+    "pmosargs=setenv bootargs '%s PMOS_NO_OUTPUT_REDIRECT'\n" % cmdline.strip())
+PY
+fi
 # google-pixel.config: text offset 0x80000, which newer Android bootloaders ask for
 make O=out CROSS_COMPILE=aarch64-linux-gnu- qcom_defconfig qcom-phone.config google-pixel.config >/dev/null
 make O=out CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" \
 	DEVICE_TREE=qcom/sm6115-motorola-guamp >build.log 2>&1 || { tail -40 build.log; exit 1; }
 # Android boot image, header v2, laid out like the LineageOS one the
 # Motorola bootloader accepts: uncompressed Image, same os_version
-python3 -I - out/u-boot.bin "$STOCK" "$OUT" <<'PY'
-import gzip, hashlib, struct, sys
+python3 -I - out/u-boot.bin "$STOCK" "$OUT" "$PMOS" <<'PY'
+import gzip, hashlib, struct, sys, time, zlib
 kernel = open(sys.argv[1], "rb").read()
 # the DTB section of the LineageOS boot image (header v2)
 stock = open(sys.argv[2], "rb").read()
@@ -34,7 +54,63 @@ rdtbo = struct.unpack_from("<I", stock, 1632)[0]
 start = psize + sum((n + psize - 1) // psize * psize for n in (ks, rs, ss, rdtbo))
 dtb = stock[start:start + struct.unpack_from("<I", stock, 1648)[0]]
 assert dtb[:4] == b"\xd0\x0d\xfe\xed"
-ramdisk, page = gzip.compress(b"", mtime=0), 4096
+
+
+def fit(path):
+    """FIT with the kernel, initramfs and DTB of a postmarketOS boot.img."""
+    boot = open(path, "rb").read()
+    assert boot[:8] == b"ANDROID!" and struct.unpack_from("<I", boot, 40)[0] == 2
+    ks, _, rs = struct.unpack_from("<3I", boot, 8)
+    page = struct.unpack_from("<I", boot, 36)[0]
+    kernel = boot[page:page + ks]
+    initramfs = boot[page + (ks + page - 1) // page * page:][:rs]
+    # the kernel is a gzip stream with the DTB appended after it
+    z = zlib.decompressobj(31)
+    z.decompress(kernel)
+    kernel, tree = kernel[:ks - len(z.unused_data)], z.unused_data
+    assert tree[:4] == b"\xd0\x0d\xfe\xed"
+    body, strings = bytearray(), bytearray()
+
+    def token(n, data=b""):
+        body.extend(struct.pack(">I", n) + data + bytes(-len(data) % 4))
+
+    def node(name, props, children=()):
+        token(1, name.encode() + b"\0")
+        for key, value in props.items():
+            if isinstance(value, str):
+                value = value.encode() + b"\0"
+            elif isinstance(value, int):
+                value = struct.pack(">I", value)
+            token(3, struct.pack(">II", len(value), len(strings)) + value)
+            strings.extend(key.encode() + b"\0")
+        for child in children:
+            node(*child)
+        token(2)
+
+    def image(name, data, kind, comp="none", **extra):
+        return (name, dict(data=data, type=kind, arch="arm64",
+                           compression=comp, **extra))
+
+    # loaded well above the FIT itself, which sits near the bottom of RAM
+    node("", {"description": "Cheip OS guamp", "timestamp": int(time.time()),
+              "#address-cells": 1}, [
+        ("images", {}, [
+            image("kernel", kernel, "kernel", "gzip", os="linux",
+                  load=0xa0000000, entry=0xa0000000),
+            image("ramdisk", initramfs, "ramdisk", os="linux"),
+            image("fdt", tree, "flat_dt")]),
+        ("configurations", {"default": "conf"}, [
+            ("conf", {"kernel": "kernel", "ramdisk": "ramdisk", "fdt": "fdt"})]),
+    ])
+    token(9)
+    off = 40 + 16  # header, then an empty memory reservation map
+    head = struct.pack(">10I", 0xd00dfeed, off + len(body) + len(strings), off,
+                       off + len(body), 40, 17, 16, 0, len(strings), len(body))
+    return head + bytes(16) + bytes(body) + bytes(strings)
+
+
+page = 4096
+ramdisk = fit(sys.argv[4]) if sys.argv[4] else gzip.compress(b"", mtime=0)
 cmdline = b"console=ttyMSM0,115200n8"
 pad = lambda b: b + bytes(-len(b) % page)
 sha = hashlib.sha1()
