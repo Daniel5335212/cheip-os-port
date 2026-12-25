@@ -7,6 +7,10 @@
 
 #include "sm6115-motorola-guamp.dts"
 
+&dispcc {
+	status = "okay";
+};
+
 &mdss {
 	status = "okay";
 };

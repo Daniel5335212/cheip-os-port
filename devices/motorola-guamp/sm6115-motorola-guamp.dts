@@ -72,6 +72,14 @@
 	};
 };
 
+/*
+ * The bootloader left the display running for the simple-framebuffer.
+ * The display clock driver would reprogram it (white screen).
+ */
+&dispcc {
+	status = "disabled";
+};
+
 &pm6125_gpios {
 	vol_up_n: vol-up-n-state {
 		pins = "gpio5";
