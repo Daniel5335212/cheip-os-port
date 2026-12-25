@@ -7,8 +7,8 @@
   "pmos_device": "motorola-guamp",
   "status": "port",
   "maintainer": "Daniel5335212",
-  "works": ["display", "usb"],
-  "missing": ["touch", "charging", "battery", "wifi", "bluetooth", "gpu", "audio", "modem", "camera", "sensors", "suspend"],
+  "works": ["display", "usb", "touch"],
+  "missing": ["charging", "battery", "wifi", "bluetooth", "gpu", "audio", "modem", "camera", "sensors", "suspend"],
   "install": "uboot",
   "notes": "Tested on one XT2083-1: Linux boots with `fastboot boot` to the postmarketOS debug shell, on the bootloader framebuffer. The full system was not tried. U-Boot chainloaded from the Motorola bootloader, mainline-based kernel from the SM6115 (gta4l) tree."
 }

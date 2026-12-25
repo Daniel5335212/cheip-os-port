@@ -39,8 +39,16 @@ não deve ser distribuída junto com o repositório: contém o DTB do LineageOS.
 
 Acesso: USB (rede/SSH). Senha inicial das imagens de teste: 147147.
 
+## Touch
+Funciona no XT2083-1 (painel Holitech, Himax HX83102D via SPI), testado no
+shell de depuração com o driver `himax-hx83102e-spi` carregado com
+`panel=hx83102d_hlt`. O firmware vem de
+github.com/TheMuppets/proprietary_vendor_motorola_guamp
+(`proprietary/vendor/firmware/hlt_Himax_firmware.bin`), passado por
+`himax-firmware.py`, e vai como `/lib/firmware/Himax_firmware.bin`.
+**Ainda falta** incluir o firmware e essa opção no sistema instalado.
+
 ## Falta
-Touch (Himax HX83102D via SPI, sem driver conferido no mainline para este uso),
 Wi-Fi/Bluetooth, bateria e carregamento, GPU, áudio, modem, câmeras, sensores.
 **Carregamento não funciona no Linux: não deixe a bateria baixar.**
 
