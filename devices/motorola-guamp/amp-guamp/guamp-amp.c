@@ -27,8 +27,8 @@
 #define ULS_HMUTE	BIT(14)
 #define PLL_LOCKED	BIT(0)
 #define CLK_STABLE	BIT(4)
-/* three 6 dB steps below the value in the phone's file */
-#define QUIETER		(3 << 6)
+/* one 6 dB step below the value in the phone's file */
+#define QUIETER		(1 << 6)
 
 struct guamp_amp {
 	struct regmap *map;
