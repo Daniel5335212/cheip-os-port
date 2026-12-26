@@ -130,6 +130,13 @@
 
 	gpio-reserved-ranges = <14 4>;
 
+	speaker-amp-reset-hog {
+		gpio-hog;
+		gpios = <97 GPIO_ACTIVE_HIGH>;
+		output-high;
+		line-name = "speaker-amp-reset";
+	};
+
 	assist_n: assist-n-state {
 		pins = "gpio33";
 		function = "gpio";
@@ -328,6 +335,17 @@
  * Wi-Fi: WCN3950 behind the modem DSP. The modem firmware is the phone's
  * own (modem partition); supplies as in the LineageOS "icnss" node.
  */
+/* audio DSP, first step towards sound; firmware from the phone itself */
+&remoteproc_adsp {
+	firmware-name = "qcom/sm6115/guamp/adsp.mdt";
+	status = "okay";
+};
+
+/* speaker amplifier (Awinic aw882xx at 0x34): bus on, chip out of reset */
+&i2c1 {
+	status = "okay";
+};
+
 &remoteproc_mpss {
 	firmware-name = "qcom/sm6115/guamp/modem.mdt";
 	status = "okay";

@@ -26,5 +26,7 @@ RUN=/var/log/guamp-wifi-services.txt
 		echo "bt files: $(ls /dev/guamp-fw/qca 2>/dev/null | wc -l)"
 		echo "drm: $(ls /dev/dri | tr '\n' ' ')"
 		dmesg | grep -iE 'ath10k|msm_dpu|adreno|zap|hx83102|Bluetooth: hci0' | tail -n 7 | cut -c 16-110
+		modprobe i2c-dev 2>/dev/null
+		/usr/local/bin/guamp-ampid
 	} > "$LOG"
 ) &
