@@ -361,6 +361,9 @@
 };
 
 &lpass_tlmm {
+	/* this phone's DSP firmware refuses the DCODEC vote of sm6115.dtsi */
+	clocks = <&q6afecc LPASS_HW_MACRO_VOTE LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+
 	speaker_i2s: speaker-i2s-state {
 		sclk-pins {
 			pins = "gpio6";
