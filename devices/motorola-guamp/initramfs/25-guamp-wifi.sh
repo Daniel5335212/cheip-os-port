@@ -29,5 +29,11 @@
 		cp /wifi/board-2.bin $ath/
 		echo "board file: linux-firmware"
 	fi
+	# GPU: the signed zap shader is on the modem partition too
+	for f in $(find $m -iname 'a610_zap.*'); do
+		ln -sf "$f" "$fw/$(basename "$f" | tr 'A-Z' 'a-z')"
+	done
+	[ -e /wifi/a630_sqe.fw ] && mkdir -p /dev/guamp-fw/qcom && cp /wifi/a630_sqe.fw /dev/guamp-fw/qcom/
+	echo "gpu zap files: $(ls $fw/a610_zap.* 2>/dev/null | wc -l)"
 	echo "modem files: $(ls $fw | wc -l)"
 ) > /dev/guamp-wifi-fw.log 2>&1

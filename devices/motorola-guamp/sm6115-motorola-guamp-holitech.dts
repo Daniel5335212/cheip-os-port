@@ -11,6 +11,15 @@
 	status = "okay";
 };
 
+/* Adreno 610. The zap shader is signed: it has to be the phone's own. */
+&gpu {
+	status = "okay";
+};
+
+&gpu_zap_shader {
+	firmware-name = "qcom/sm6115/guamp/a610_zap.mdt";
+};
+
 &mdss {
 	status = "okay";
 };

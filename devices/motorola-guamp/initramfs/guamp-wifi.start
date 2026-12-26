@@ -24,6 +24,7 @@ RUN=/var/log/guamp-wifi-services.txt
 		done
 		echo "interfaces: $(ls /sys/class/net | tr '\n' ' ')"
 		echo "bt files: $(ls /dev/guamp-fw/qca 2>/dev/null | wc -l)"
-		dmesg | grep -iE 'ath10k|remoteproc|Bluetooth: hci0' | tail -n 8 | cut -c 16-110
+		echo "drm: $(ls /dev/dri | tr '\n' ' ')"
+		dmesg | grep -iE 'ath10k|msm_dpu|adreno|zap|hx83102|Bluetooth: hci0' | tail -n 7 | cut -c 16-110
 	} > "$LOG"
 ) &
