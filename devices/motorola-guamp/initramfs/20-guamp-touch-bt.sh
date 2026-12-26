@@ -1,5 +1,8 @@
 #!/bin/sh
 # guamp: the touch driver stays loaded when the installed system takes over
+# keep the touch firmware where the installed system can still read it
+mkdir -p /dev/guamp-fw
+cp /usr/lib/firmware/Himax_firmware.bin /dev/guamp-fw/
 insmod /touch/himax.ko panel=hx83102d_hlt
 
 # Bluetooth firmware: use the phone's own "bluetooth" partition (read only).

@@ -28,7 +28,7 @@
 	vdda-supply = <&pm6125_l18>;
 	status = "okay";
 
-	panel@0 {
+	guamp_panel: panel@0 {
 		compatible = "motorola,guamp-hx83102d";
 		reg = <0>;
 		enable-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
@@ -50,4 +50,14 @@
 
 &mdss_dsi0_phy {
 	status = "okay";
+};
+
+/*
+ * Display and touch are one chip: resetting the panel wipes the touch
+ * firmware. Following the panel makes the touch driver load it again.
+ */
+&spi2 {
+	touchscreen@0 {
+		panel = <&guamp_panel>;
+	};
 };
