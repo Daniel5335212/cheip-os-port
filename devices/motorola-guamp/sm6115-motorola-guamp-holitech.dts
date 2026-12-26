@@ -29,7 +29,7 @@
 	status = "okay";
 
 	panel@0 {
-		compatible = "holitech,htf065h045", "himax,hx83102";
+		compatible = "motorola,guamp-hx83102d";
 		reg = <0>;
 		enable-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
 		pp1800-supply = <&pm6125_l9>;
