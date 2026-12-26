@@ -18,17 +18,17 @@
 #define REG_ID		0x00
 #define REG_SYSST	0x01
 #define REG_SYSCTRL	0x04
-#define REG_VOLUME	0x05
+#define REG_SYSCTRL2	0x05
+#define REG_VOLUME	0x0c	/* bits 15:8, 0 is loudest */
 
 #define CHIP_ID		0x1852
 #define PWDN		BIT(0)
 #define AMPPD		BIT(1)
-#define HMUTE		BIT(8)
-#define ULS_HMUTE	BIT(14)
+#define HMUTE		BIT(4)	/* in SYSCTRL2 */
 #define PLL_LOCKED	BIT(0)
 #define CLK_STABLE	BIT(4)
-/* one 6 dB step below the value in the phone's file */
-#define QUIETER		(1 << 6)
+/* 12 dB down: the upper nibble counts 6 dB steps */
+#define VOLUME		0x2000
 
 struct guamp_amp {
 	struct regmap *map;
@@ -52,9 +52,11 @@ static int guamp_amp_load(struct snd_soc_component *c)
 		unsigned int val = get_unaligned_le16(fw->data + i + 2);
 
 		if (reg == REG_SYSCTRL)
-			val |= PWDN | AMPPD | HMUTE;
+			val |= PWDN | AMPPD;
+		if (reg == REG_SYSCTRL2)
+			val |= HMUTE;
 		if (reg == REG_VOLUME)
-			val += QUIETER;
+			val = (val & 0x00ff) | VOLUME;
 		ret = regmap_write(amp->map, reg, val);
 	}
 	release_firmware(fw);
@@ -64,7 +66,7 @@ static int guamp_amp_load(struct snd_soc_component *c)
 
 static void guamp_amp_off(struct guamp_amp *amp)
 {
-	regmap_set_bits(amp->map, REG_SYSCTRL, HMUTE);
+	regmap_set_bits(amp->map, REG_SYSCTRL2, HMUTE);
 	regmap_set_bits(amp->map, REG_SYSCTRL, AMPPD);
 	regmap_set_bits(amp->map, REG_SYSCTRL, PWDN);
 }
@@ -97,7 +99,7 @@ static int guamp_amp_mute(struct snd_soc_dai *dai, int mute, int stream)
 	}
 	regmap_clear_bits(amp->map, REG_SYSCTRL, AMPPD);
 	usleep_range(1000, 2000);
-	regmap_clear_bits(amp->map, REG_SYSCTRL, HMUTE | ULS_HMUTE);
+	regmap_clear_bits(amp->map, REG_SYSCTRL2, HMUTE);
 	dev_info(c->dev, "speaker on\n");
 	return 0;
 }
