@@ -15,7 +15,18 @@ insmod /touch/himax.ko panel=hx83102d_hlt
 		i=$((i+1))
 	done
 	mkdir -p /dev/guamp-fw/qca /dev/guamp-bt
-	mount -t vfat -o ro "$dev" /dev/guamp-bt || exit 1
+	# the filesystem type differs between Motorola builds: let mount detect it,
+	# and try the other slot if this one is empty
+	blkid "$dev"
+	if ! mount -o ro "$dev" /dev/guamp-bt; then
+		mount -t ext4 -o ro,noload "$dev" /dev/guamp-bt || {
+			for u in /sys/class/block/*/uevent; do
+				grep -qx 'PARTNAME=bluetooth_a' "$u" && dev=/dev/$(sed -n 's/^DEVNAME=//p' "$u")
+			done
+			blkid "$dev"
+			mount -o ro "$dev" /dev/guamp-bt || exit 1
+		}
+	fi
 	find /dev/guamp-bt -type f | while read -r f; do
 		n=$(basename "$f" | tr 'A-Z' 'a-z')
 		case "$n" in *.tlv|*nv*.*) cp "$f" "/dev/guamp-fw/qca/$n" ;; esac
