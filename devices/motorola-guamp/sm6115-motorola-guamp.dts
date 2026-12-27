@@ -518,3 +518,102 @@
 &xo_board {
 	clock-frequency = <19200000>;
 };
+
+/*
+ * Front camera, first step (camera-guamp): the PM8008 camera power chip and
+ * the camera I2C bus, as in qcm2290/agatti, with the phone's own wiring.
+ */
+&tlmm {
+	cci1_default: cci1-default-state {
+		pins = "gpio29", "gpio30";
+		function = "cci_i2c";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	cam_front_default: cam-front-default-state {
+		mclk-pins {
+			pins = "gpio27";
+			function = "cam_mclk";
+			drive-strength = <8>;
+			bias-disable;
+		};
+
+		reset-pins {
+			pins = "gpio24";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-disable;
+		};
+	};
+};
+
+&i2c1 {
+	pmic@8 {
+		compatible = "qcom,pm8008";
+		reg = <0x8>;
+		interrupts-extended = <&tlmm 25 IRQ_TYPE_EDGE_RISING>;
+		reset-gpios = <&tlmm 26 GPIO_ACTIVE_LOW>;
+		vdd-l1-l2-supply = <&pm6125_s6>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+
+		regulators {
+			cam_vdig_front: ldo1 {
+				regulator-name = "cam-vdig-front";
+				regulator-min-microvolt = <1200000>;
+				regulator-max-microvolt = <1200000>;
+			};
+
+			cam_vana_front: ldo6 {
+				regulator-name = "cam-vana-front";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+			};
+
+			cam_vio: ldo7 {
+				regulator-name = "cam-vio";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+			};
+		};
+	};
+};
+
+&soc {
+	cci@5c1b000 {
+		compatible = "qcom,sm6115-cci", "qcom,msm8996-cci";
+		reg = <0x0 0x05c1b000 0x0 0x1000>;
+		interrupts = <GIC_SPI 206 IRQ_TYPE_EDGE_RISING>;
+		clocks = <&gcc GCC_CAMSS_TOP_AHB_CLK>, <&gcc GCC_CAMSS_CCI_0_CLK>;
+		clock-names = "ahb", "cci";
+		assigned-clocks = <&gcc GCC_CAMSS_CCI_0_CLK>;
+		assigned-clock-rates = <37500000>;
+		power-domains = <&gcc GCC_CAMSS_TOP_GDSC>;
+		pinctrl-0 = <&cci1_default>;
+		pinctrl-names = "default";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		i2c-bus@1 {
+			reg = <1>;
+			clock-frequency = <400000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			camera@10 {
+				compatible = "motorola,guamp-camprobe";
+				reg = <0x10>;
+				clocks = <&gcc GCC_CAMSS_MCLK2_CLK>;
+				reset-gpios = <&tlmm 24 GPIO_ACTIVE_LOW>;
+				vio-supply = <&cam_vio>;
+				vana-supply = <&cam_vana_front>;
+				vdig-supply = <&cam_vdig_front>;
+				pinctrl-0 = <&cam_front_default>;
+				pinctrl-names = "default";
+			};
+		};
+	};
+};
