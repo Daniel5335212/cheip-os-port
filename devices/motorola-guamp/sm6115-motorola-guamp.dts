@@ -370,6 +370,7 @@
 			function = "i2s1_clk";
 			drive-strength = <8>;
 			bias-disable;
+			output-high;
 		};
 
 		ws-pins {
@@ -377,13 +378,15 @@
 			function = "i2s1_ws";
 			drive-strength = <8>;
 			bias-disable;
+			output-high;
 		};
 
 		data-pins {
-			pins = "gpio8";
+			pins = "gpio9";
 			function = "i2s1_data";
 			drive-strength = <8>;
 			bias-disable;
+			output-high;
 		};
 	};
 };
@@ -394,7 +397,7 @@
 
 	dai@16 {
 		reg = <PRIMARY_MI2S_RX>;
-		qcom,sd-lines = <0>;
+		qcom,sd-lines = <1>;
 	};
 };
 
