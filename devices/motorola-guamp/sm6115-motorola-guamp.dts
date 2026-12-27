@@ -585,6 +585,8 @@
 &soc {
 	cci@5c1b000 {
 		compatible = "qcom,sm6115-cci", "qcom,msm8996-cci";
+		/* cam1 and cam2 froze the phone: off until the pieces are tested */
+		status = "disabled";
 		reg = <0x0 0x05c1b000 0x0 0x1000>;
 		interrupts = <GIC_SPI 206 IRQ_TYPE_EDGE_RISING>;
 		/* Android also has the camera AHB and AXI clocks on here */
