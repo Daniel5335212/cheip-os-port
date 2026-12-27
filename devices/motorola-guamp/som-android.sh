@@ -41,7 +41,9 @@ echo "$lista" | sort -r | while read -r nome inicio tam; do
 	for x in $m/etc/mixer_paths*.xml; do
 		[ -f "$x" ] || continue
 		echo "== ${x##*/}"
-		grep -iE 'MI2S|TDM|aw_|aw882' "$x" | sort -u | head -n 30
+		# the paths named after the speaker, without the defaults
+		awk '/<path name="[^"]*speaker[^"]*">/ {p=1} p {print} /<\/path>/ {p=0}' "$x" |
+			head -n 40
 	done
 	umount $m
 	break
