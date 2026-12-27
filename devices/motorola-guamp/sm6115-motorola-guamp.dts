@@ -587,8 +587,11 @@
 		compatible = "qcom,sm6115-cci", "qcom,msm8996-cci";
 		reg = <0x0 0x05c1b000 0x0 0x1000>;
 		interrupts = <GIC_SPI 206 IRQ_TYPE_EDGE_RISING>;
-		clocks = <&gcc GCC_CAMSS_TOP_AHB_CLK>, <&gcc GCC_CAMSS_CCI_0_CLK>;
-		clock-names = "ahb", "cci";
+		/* Android also has the camera AHB and AXI clocks on here */
+		clocks = <&gcc GCC_CAMERA_AHB_CLK>, <&gcc GCC_CAMSS_AXI_CLK>,
+			 <&gcc GCC_CAMSS_NRT_AXI_CLK>,
+			 <&gcc GCC_CAMSS_TOP_AHB_CLK>, <&gcc GCC_CAMSS_CCI_0_CLK>;
+		clock-names = "camera_ahb", "axi", "nrt_axi", "ahb", "cci";
 		assigned-clocks = <&gcc GCC_CAMSS_CCI_0_CLK>;
 		assigned-clock-rates = <37500000>;
 		power-domains = <&gcc GCC_CAMSS_TOP_GDSC>;
