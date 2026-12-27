@@ -27,13 +27,20 @@ if [ -n "$PMOS" ]; then
 	# the bootloader leaves the ramdisk (our FIT) at prevbl_initrd_start_addr
 	printf 'linuxboot=run pmosargs; bootm $prevbl_initrd_start_addr\n' \
 		>>board/qualcomm/qcom-phone.env
-	python3 -I - "$PMOS" board/qualcomm/qcom-phone.env <<'PY'
+	# GUAMP_TAG=name: show the name for 20 s before Linux, and put it in the
+	# kernel command line, to tell test images apart
+	if [ -n "${GUAMP_TAG:-}" ]; then
+		sed -i "s/^bootcmd=.*/bootcmd=echo; echo ===== IMAGEM ${GUAMP_TAG} =====; echo; sleep 20; run linuxboot; pause; run menucmd/" \
+			board/qualcomm/qcom-phone.env
+	fi
+	python3 -I - "$PMOS" board/qualcomm/qcom-phone.env "${GUAMP_TAG:-}" <<'PY'
 import struct, sys
 boot = open(sys.argv[1], "rb").read()
 cmdline = (boot[64:576].split(b"\0")[0] + boot[608:1632].split(b"\0")[0]).decode()
 assert "'" not in cmdline
 open(sys.argv[2], "a").write(
-    "pmosargs=setenv bootargs '%s PMOS_NO_OUTPUT_REDIRECT'\n" % cmdline.strip())
+    "pmosargs=setenv bootargs '%s PMOS_NO_OUTPUT_REDIRECT%s'\n"
+    % (cmdline.strip(), " guamp_img=" + sys.argv[3] if sys.argv[3] else ""))
 PY
 fi
 # menu entry to check that U-Boot sees the eMMC before flashing with it
